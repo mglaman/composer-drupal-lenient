@@ -128,9 +128,9 @@ final class LenientLocker extends Locker
         );
     }
 
-    public function updateHash(JsonFile $composerJson, ?callable $dataProcessor = null): void
+    public function updateHash(JsonFile $composerJson, ?callable $dataProcessor = null, ?string $vendorDir = null): void
     {
-        $this->inner->updateHash($composerJson, $dataProcessor);
+        $this->inner->updateHash($composerJson, $dataProcessor, $vendorDir);
     }
 
     public function getMissingRequirementInfo(RootPackageInterface $package, bool $includeDev): array

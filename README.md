@@ -1,13 +1,15 @@
 # Drupal Lenient Composer Plugin
 
-Lenient with it, Drupal 11 with it.
+Lenient with it, Drupal 12 with it.
 
 ## Why?
 
-The Drupal community introduced a lenient Composer facade that modified the `drupal/core` constraint for packages. This
-was done to remove a barrier with getting extensions installed via Composer to work on making modules Drupal 9 ready.
+When a new major version of Drupal is released, contrib modules and themes need updates too. Their `drupal/core`
+constraint stops Composer from installing them on the new version, which blocks the work to make them compatible.
 
-We hit the same problem, again. At DrupalCon Portland we sat down and decided a Composer plugin is the best approach.
+For Drupal 9, the Drupal community introduced a lenient Composer facade that modified the `drupal/core` constraint for
+packages. We hit the same problem with Drupal 10, and at DrupalCon Portland 2022 decided a Composer plugin is the best
+approach.
 
 See [Add a composer plugin that supports 'composer require-lenient' to support major version transitions](https://www.drupal.org/project/drupal/issues/3267143).
 
@@ -21,11 +23,13 @@ excluding `drupal-core`. The constraint is set to `'^8 || ^9 || ^10 || ^11 || ^1
 
 ## Try it
 
-Set up a fresh Drupal 11 site with this plugin (remember to press `y` for the new `allow-plugins` prompt.)
+Set up a fresh Drupal 12 site with this plugin. The `composer config` command allows the plugin up front, so
+`composer require` doesn't stop to ask.
 
 ```shell
-composer create-project drupal/recommended-project d11
-cd d11
+composer create-project drupal/recommended-project d12
+cd d12
+composer config --no-plugins allow-plugins.mglaman/composer-drupal-lenient true
 composer require mglaman/composer-drupal-lenient
 ```
 
@@ -37,13 +41,13 @@ with `composer config`
 composer config --merge --json extra.drupal-lenient.allowed-list '["drupal/simplenews"]'
 ```
 
-Now, add a module that does [not have a Drupal 11 compatible](https://dev.acquia.com/drupal11/deprecation_status/projects?next_step=Fix%20deprecation%20errors%20found) release!
+Now, add a module that does [not have a Drupal 12 compatible](https://docs.acquia.com/resources/drupal-deprecation-status/12/projects) release!
 
 ```shell
 composer require drupal/simplenews
 ```
 
-🥳 Now you can use [cweagans/composer-patches](https://github.com/cweagans/composer-patches) to patch the module for Drupal 11 compatibility!
+🥳 Now you can use [cweagans/composer-patches](https://github.com/cweagans/composer-patches) to patch the module for Drupal 12 compatibility!
 
 For a quick start, allow installing the module by installing [Backward Compatibility](https://www.drupal.org/project/backward_compatibility):
 
@@ -51,8 +55,8 @@ For a quick start, allow installing the module by installing [Backward Compatibi
 
 Alternatively, manually add the latest version in the module `*.info.yml` file:
 
-```shell
-core_version_requirement: ^9.3 || ^10 || ^11
+```yaml
+core_version_requirement: ^9.3 || ^10 || ^11 || ^12
 ```
 
 ## Allowing all packages

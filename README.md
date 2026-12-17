@@ -4,12 +4,12 @@ Lenient with it, Drupal 12 with it.
 
 ## Why?
 
-When a new version of Drupal is released, contrib modules and themes need to
-be updated as well.
+When a new major version of Drupal is released, contrib modules and themes need updates too. Their `drupal/core`
+constraint stops Composer from installing them on the new version, which blocks the work to make them compatible.
 
-But the version constraint in these extensions can block getting them ready for the next Drupal release, since they cannot be downloaded via Composer.
-
-We hit the same problem, again and again. So at DrupalCon Portland 2024 the Drupal community decided a Composer plugin is the best approach, and introduced a lenient Composer facade that modified the `drupal/core` constraint for packages.
+For Drupal 9, the Drupal community introduced a lenient Composer facade that modified the `drupal/core` constraint for
+packages. We hit the same problem with Drupal 10, and at DrupalCon Portland 2022 decided a Composer plugin is the best
+approach.
 
 See [Add a composer plugin that supports 'composer require-lenient' to support major version transitions](https://www.drupal.org/project/drupal/issues/3267143).
 
@@ -23,11 +23,13 @@ excluding `drupal-core`. The constraint is set to `'^8 || ^9 || ^10 || ^11 || ^1
 
 ## Try it
 
-Set up a fresh Drupal 12 site with this plugin (remember to press `y` for the new `allow-plugins` prompt.)
+Set up a fresh Drupal 12 site with this plugin. The `composer config` command allows the plugin up front, so
+`composer require` doesn't stop to ask.
 
 ```shell
-git clone https://git.drupalcode.org/project/drupal drupal12
-cd drupal12
+composer create-project drupal/recommended-project d12
+cd d12
+composer config --no-plugins allow-plugins.mglaman/composer-drupal-lenient true
 composer require mglaman/composer-drupal-lenient
 ```
 
@@ -36,13 +38,13 @@ you must add it to `extra.drupal-lenient.allowed-list`. The following is an exam
 with `composer config`
 
 ```shell
-composer config --merge --json extra.drupal-lenient.allowed-list '["drupal/admin_toolbar"]'
+composer config --merge --json extra.drupal-lenient.allowed-list '["drupal/simplenews"]'
 ```
 
 Now, add a module that does [not have a Drupal 12 compatible](https://docs.acquia.com/resources/drupal-deprecation-status/12/projects) release!
 
 ```shell
-composer require drupal/admin_toolbar
+composer require drupal/simplenews
 ```
 
 🥳 Now you can use [cweagans/composer-patches](https://github.com/cweagans/composer-patches) to patch the module for Drupal 12 compatibility!
@@ -51,10 +53,10 @@ For a quick start, allow installing the module by installing [Backward Compatibi
 
 > Backward Compatibility allows you to install old Drupal modules in current Drupal.
 
-Alternatively, manually add support for future versions in the module `*.info.yml` file:
+Alternatively, manually add the latest version in the module `*.info.yml` file:
 
-```shell
-core_version_requirement: '>=9'
+```yaml
+core_version_requirement: ^9.3 || ^10 || ^11 || ^12
 ```
 
 ## Allowing all packages

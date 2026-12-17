@@ -49,15 +49,9 @@ composer require drupal/simplenews
 
 🥳 Now you can use [cweagans/composer-patches](https://github.com/cweagans/composer-patches) to patch the module for Drupal 12 compatibility!
 
-For a quick start, allow installing the module by installing [Backward Compatibility](https://www.drupal.org/project/backward_compatibility):
-
-> Backward Compatibility allows you to install old Drupal modules in current Drupal.
-
-Alternatively, manually add the latest version in the module `*.info.yml` file:
-
-```yaml
-core_version_requirement: ^9.3 || ^10 || ^11 || ^12
-```
+Drupal also checks the module's `core_version_requirement` before it installs it. The plugin marks packages in
+`allowed-list` as compatible, or every package when `allow-all` is set, so you can install them from the Extend page or
+the command line. Rebuild caches after you change `allowed-list`.
 
 ## Allowing all packages
 

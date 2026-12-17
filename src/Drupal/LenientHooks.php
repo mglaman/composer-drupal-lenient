@@ -123,18 +123,37 @@ class LenientHooks
     /**
      * Locates the Composer project root directory.
      *
-     * Uses InstalledVersions to find this package's install path, then walks
-     * up three levels ({vendor-dir}/{vendor}/{package} → root). This handles
+     * Uses InstalledVersions to find this package's install path. This handles
      * custom vendor-dir settings correctly, unlike a fixed dirname() count
      * from __DIR__.
      */
     private static function findRootDir(): ?string
     {
         $installPath = InstalledVersions::getInstallPath('mglaman/composer-drupal-lenient');
-        if ($installPath !== null) {
-            return dirname($installPath, 3);
+        if ($installPath === null) {
+            return null;
         }
 
-        return null;
+        return self::rootDirFromInstallPath($installPath);
+    }
+
+    /**
+     * Returns the project root for this package's install path.
+     *
+     * Composer reports install paths relative to vendor/composer, such as
+     * /app/vendor/composer/../mglaman/composer-drupal-lenient. dirname() does
+     * not resolve "..", so the path is resolved first, then walked up three
+     * levels ({vendor-dir}/{vendor}/{package} → root).
+     *
+     * @internal
+     */
+    public static function rootDirFromInstallPath(string $installPath): ?string
+    {
+        $resolvedPath = realpath($installPath);
+        if ($resolvedPath === false) {
+            return null;
+        }
+
+        return dirname($resolvedPath, 3);
     }
 }

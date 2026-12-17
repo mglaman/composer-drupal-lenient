@@ -127,4 +127,39 @@ final class LenientHooksTest extends TestCase
 
         self::assertTrue($info['core_incompatible']);
     }
+
+    /**
+     * @covers ::rootDirFromInstallPath
+     */
+    public function testRootDirFromInstallPathResolvesRelativeSegments(): void
+    {
+        $root = sys_get_temp_dir() . '/lenient-root-' . bin2hex(random_bytes(4));
+        mkdir($root . '/vendor/composer', 0777, true);
+        mkdir($root . '/vendor/mglaman/composer-drupal-lenient', 0777, true);
+
+        try {
+            self::assertSame(
+                realpath($root),
+                LenientHooks::rootDirFromInstallPath(
+                    $root . '/vendor/composer/../mglaman/composer-drupal-lenient'
+                )
+            );
+        } finally {
+            rmdir($root . '/vendor/mglaman/composer-drupal-lenient');
+            rmdir($root . '/vendor/mglaman');
+            rmdir($root . '/vendor/composer');
+            rmdir($root . '/vendor');
+            rmdir($root);
+        }
+    }
+
+    /**
+     * @covers ::rootDirFromInstallPath
+     */
+    public function testRootDirFromInstallPathMissingPathReturnsNull(): void
+    {
+        self::assertNull(
+            LenientHooks::rootDirFromInstallPath('/does/not/exist/vendor/mglaman/composer-drupal-lenient')
+        );
+    }
 }

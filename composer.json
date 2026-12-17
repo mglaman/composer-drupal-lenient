@@ -24,7 +24,7 @@
         "class": "ComposerDrupalLenient\\Plugin"
     },
     "require-dev": {
-        "composer/composer": "^2.3",
+        "composer/composer": "^2.11.4",
         "drupal/core": "^11 || ^12",
         "phpstan/extension-installer": "^1.1",
         "phpstan/phpstan": "^1.6",
@@ -36,7 +36,8 @@
     "config": {
         "allow-plugins": {
             "phpstan/extension-installer": true,
-            "drupal/core-composer-scaffold": false
+            "drupal/core-composer-scaffold": false,
+            "symfony/runtime": false
         }
     }
 }

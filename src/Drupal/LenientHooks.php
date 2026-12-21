@@ -14,6 +14,9 @@ use Drupal\Core\Extension\Extension;
  * (or when allow-all is set), core_incompatible is set to FALSE so that the
  * Drupal UI and Drush can install the extension regardless of its declared
  * core_version_requirement.
+ *
+ * Setting runtime-compatibility to false turns this off, so the allowed
+ * packages only get a lenient Composer constraint.
  */
 class LenientHooks
 {
@@ -46,6 +49,10 @@ class LenientHooks
 
         $config = self::getLenientConfig();
         if ($config === false) {
+            return;
+        }
+
+        if (($config['runtime-compatibility'] ?? true) === false) {
             return;
         }
 

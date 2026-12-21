@@ -84,6 +84,45 @@ final class LenientHooksTest extends TestCase
      * @covers ::systemInfoAlter
      * @covers ::getLenientConfig
      */
+    public function testRuntimeCompatibilityFalseLeavesIncompatible(): void
+    {
+        $this->configProperty->setValue(null, [
+            'allow-all' => true,
+            'allowed-list' => ['drupal/views'],
+            'runtime-compatibility' => false,
+        ]);
+
+        $info = ['core_incompatible' => true];
+        $extension = $this->createExtension('views');
+
+        (new LenientHooks())->systemInfoAlter($info, $extension, 'module');
+
+        self::assertTrue($info['core_incompatible']);
+    }
+
+    /**
+     * @covers ::systemInfoAlter
+     * @covers ::getLenientConfig
+     */
+    public function testRuntimeCompatibilityTrueSetsCompatible(): void
+    {
+        $this->configProperty->setValue(null, [
+            'allowed-list' => ['drupal/views'],
+            'runtime-compatibility' => true,
+        ]);
+
+        $info = ['core_incompatible' => true];
+        $extension = $this->createExtension('views');
+
+        (new LenientHooks())->systemInfoAlter($info, $extension, 'module');
+
+        self::assertFalse($info['core_incompatible']);
+    }
+
+    /**
+     * @covers ::systemInfoAlter
+     * @covers ::getLenientConfig
+     */
     public function testAllowedListMatchSetsCompatible(): void
     {
         $this->configProperty->setValue(null, ['allowed-list' => ['drupal/views']]);

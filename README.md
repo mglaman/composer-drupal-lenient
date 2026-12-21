@@ -63,6 +63,21 @@ composer config --json extra.drupal-lenient.allow-all true
 
 Using `allow-all` allows you to install any package without needing to add it to the `allowed-list`.
 
+## Turning off runtime compatibility
+
+The plugin marks allowed packages as compatible in Drupal, which lets you install them. With `allow-all`, that
+covers every extension, including ones that declare an incompatible `core_version_requirement` on purpose. Code that
+calls `ModuleExtensionList::checkIncompatibility()` then gets `FALSE` for all of them.
+
+To only loosen the Composer constraint and keep Drupal's own compatibility check, set
+`extra.drupal-lenient.runtime-compatibility` to `false`. It defaults to `true`.
+
+```shell
+composer config --json extra.drupal-lenient.runtime-compatibility false
+```
+
+Rebuild caches after you change it.
+
 ## Support when `composer.lock` removed
 
 This plugin must be installed globally if your project's `composer.lock` file is removed.
